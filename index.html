@@ -34,6 +34,7 @@ body.g{background:#5bc8f2 url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD
 <div class="card"><h2>مختصات یعنی چی؟</h2>مختصات یعنی <b>آدرسِ یک نقطه</b>. همان‌طور که خانه‌ی ما آدرس دارد، هر نقطه هم آدرس خودش را دارد.</div>
 <div class="card"><h2>دو تا راه داریم</h2><p class="h">➡️ رفتن به سمت راست یعنی <b>افقی</b></p><p class="v">⬆️ رفتن به بالا یعنی <b>عمودی</b></p>همیشه از <b>صفر</b> (مبدأ) شروع کن: اول برو راست، بعد برو بالا.</div>
 <div class="card"><h2>آدرس را چطور بنویسیم؟</h2>داخل کروشه، <b class="h">بالا عدد افقی</b> و <b class="v">پایین عدد عمودی</b> را می‌نویسیم.<br><span class="br"><span class="h">۴</span><span class="v">۳</span></span> یعنی ۴ تا راست، ۳ تا بالا.<br>🐜 رمزش: مورچه اول روی زمین راه می‌رود، بعد از دیوار بالا می‌رود!</div>
+<div class="card"><h2>نقطه‌های روی خط‌ها</h2><p class="h">➡️ نقطه روی <b>خط افقی</b> است؟ بالا نرفته، پس <b>عدد عمودی (پایین کروشه) صفر</b> است.</p><span class="br"><span class="h">۳</span><span class="v">۰</span></span><p class="v">⬆️ نقطه روی <b>خط عمودی</b> است؟ به راست نرفته، پس <b>عدد افقی (بالای کروشه) صفر</b> است.</p><span class="br"><span class="h">۰</span><span class="v">۴</span></span></div>
 <div class="card"><h2>امتحان کن</h2>روی هر جای جدول بزن تا آدرسش را ببینی.<svg id="ls"></svg><div id="li" aria-live="polite"></div></div>
 <div class="card"><h2>تمرین</h2><div>این نقطه را پیدا کن: <span id="q"></span></div><svg id="ps"></svg><div id="pi" aria-live="polite"></div></div>
 <button class="btn" onclick="go('game')">برویم بازی</button></section>
@@ -56,12 +57,12 @@ function go(i){document.querySelectorAll('section').forEach(s=>s.classList.toggl
 function grid(id,items,tap){let h='<rect width="420" height="410" rx="14" fill="'+(items?'none':'#fff')+'"/>';
 for(let i=1;i<=6;i++)h+=`<path d="M${X(i)} ${Y(0)}V35M${X(0)} ${Y(i)}H385" stroke="#14234b" opacity=".5" stroke-width="2"/><text x="${X(i)}" y="400">${fa(i)}</text><text x="17" y="${Y(i)+8}">${fa(i)}</text>`;
 h+=`<text x="22" y="398">۰</text><path d="M40 370H400M40 370V18" stroke="#14234b" stroke-width="4"/><path d="M412 370l-16-8v16zM40 6l-8 16h16z"/><g id="${id}m"></g>`;
-for(let x=1;x<=6;x++)for(let y=1;y<=6;y++){h+=`<g class="pt" data-x="${x}" data-y="${y}">`+(items?`<image href="${I[M[y-1][x-1]]}" x="${X(x)-21}" y="${Y(y)-21}" width="42" height="42"/>`:`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#1e88e5"/>`)+`<circle cx="${X(x)}" cy="${Y(y)}" r="27" fill="transparent"/></g>`}
+for(let x=items?1:0;x<=6;x++)for(let y=items?1:0;y<=6;y++){h+=`<g class="pt" data-x="${x}" data-y="${y}">`+(items?`<image href="${I[M[y-1][x-1]]}" x="${X(x)-21}" y="${Y(y)-21}" width="42" height="42"/>`:`<circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#1e88e5"/>`)+`<circle cx="${X(x)}" cy="${Y(y)}" r="27" fill="transparent"/></g>`}
 $(id).setAttribute('viewBox','0 0 420 410');$(id).innerHTML=h;
 $(id).onclick=e=>{let g=e.target.closest('.pt');if(g)tap(+g.dataset.x,+g.dataset.y)}}
 function mark(id,x,y){$(id+'m').innerHTML=`<path d="M${X(0)} 370H${X(x)}" stroke="#e65100" stroke-width="7"/><path d="M${X(x)} 370V${Y(y)}" stroke="#2e7d32" stroke-width="7"/><circle cx="${X(x)}" cy="${Y(y)}" r="25" fill="#ffd23f"/>`}
-grid('ls',0,(x,y)=>{mark('ls',x,y);$('li').innerHTML=`${fa(x)} تا راست، ${fa(y)} تا بالا: ${br(x,y)}`});
-let q;function ask(){q=[rnd(),rnd()];$('q').innerHTML=br(...q);$('psm').innerHTML='';$('pi').textContent=''}
+grid('ls',0,(x,y)=>{mark('ls',x,y);$('li').innerHTML=`${x?fa(x)+' تا راست':'به راست نرفتی'}، ${y?fa(y)+' تا بالا':'بالا نرفتی'}: ${br(x,y)}`});
+let q;function ask(){q=[Math.random()*7|0,Math.random()*7|0];$('q').innerHTML=br(...q);$('psm').innerHTML='';$('pi').textContent=''}
 grid('ps',0,(x,y)=>{mark('ps',x,y);if(x==q[0]&&y==q[1]){$('pi').textContent='آفرین! درست پیدا کردی 🌟';let o=q;setTimeout(()=>{if(q==o)ask()},1800)}else $('pi').innerHTML=`این‌جا ${br(x,y)} است. دوباره اول راست برو، بعد بالا.`});ask();
 let s,n,target,busy,run=0,miss;
 function ui(t){for(let i of[0,1]){$('s'+i).textContent=fa(s[i]);$('n'+i).textContent=`پرتاب ${fa(n[i])} از ۱۰`;$('b'+i).classList.toggle('turn',i==t)}}
